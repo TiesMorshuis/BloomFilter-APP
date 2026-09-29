@@ -16,7 +16,7 @@ defmodule BloomFilterAPP do
   def bloom_filter_setup() do # Als eerst moeten we weten of er al een bestaande bloomfilter is, of dat we een nieuwe moeten maken.
     yes_answers = ["yes", "y", "ja"]
     bloom_filter_exists_input =
-      IO.gets("Do you already have a bloom filter?\n")
+      IO.gets("Do you already have a bloom filter?(y/n) \n")
       |> String.trim()
       |> String.downcase()
 
@@ -36,7 +36,7 @@ defmodule BloomFilterAPP do
       else
         #Als er geen bestaande bloom filter is, gaan we een nieuwe aanmaken, we gaan er hier vanuit dat de gebruiker altijd ja intypt (anders heeft deze opdracht niet zoveel zin)
         new_bloom_filter =
-          IO.gets("Do you want to make a new bloom filter?\n")
+          IO.gets("Do you want to make a new bloom filter?(y/n) \n")
           |> String.trim()
           |> String.downcase()
         bloom_filter =
@@ -65,11 +65,13 @@ defmodule BloomFilterAPP do
             bloom_filter = <<0::size(bloom_filter_array_length)>>
             IO.inspect(bloom_filter)
             bloom_filter
+          else
+            bloom_filter_setup()
           end
 
         # Daarna de belangrijke vraag of er al data in moet worden gestopt, of dat hij leeg moet blijven voor nu
         fill_bloom_filter =
-          IO.gets("Do you want to fill the bloom filter with data?\n")
+          IO.gets("Do you want to fill the bloom filter with data?(y/n) \n")
           |> String.trim()
           |> String.downcase()
 
@@ -102,7 +104,7 @@ defmodule BloomFilterAPP do
 
     # Als eerste de optie om een username te checken, als dat niet hoeft ga je gelijk door naar het opslaan van het filter.
     user_wants_to_check_username =
-      IO.gets("Do you want to check a username? ")
+      IO.gets("Do you want to check a username?(y/n) \n")
       |> String.trim()
       |> String.downcase()
 
@@ -118,7 +120,7 @@ defmodule BloomFilterAPP do
       # Als de gebruikersnaam er niet in voorkomt, krijg je de optie om hem toe te voegen aan het filter.
       if username_available do
         add_username =
-          IO.gets("This username is available, do you want to choose it? ")
+          IO.gets("This username is available, do you want to choose it?(y/n) \n")
           |> String.trim()
           |> String.downcase()
 
@@ -216,8 +218,7 @@ defmodule BloomFilterAPP do
   end
 
   def calculate_false_positive_rate(max_usernames, bit_array_length) do
-    # de valspositiefratio is te berekenen dmv de formule: P = (1-[1-1/m]^kn)^k
-    # waarbij m = de lengte van de bitarray, k = aantal hashfunctions (3), en n het maximaal aantal verwachte gebruikersnamen
+    # vals-positief ratio wordt uitgerekend met de formule die in het verslag te vinden is
     false_positive_rate = ((1 - (1 - 1 / bit_array_length) ** (3 * max_usernames)) ** 3) * 100
     false_positive_rate
   end
@@ -230,20 +231,25 @@ defmodule BloomFilterAPP do
     # Vervolgens slaan we de byte waar de index is op.
     byte = :binary.at(bloom_filter, byte_index)
 
-
+    # Shift de bit met >>> naar de meest rechter plek (index 1) en haal deze vervolgens op met &&& 1.
     (byte >>> (7 - bit_index)) &&& 1
   end
 
   def set_bit(bloom_filter, index) do
+    # Hier doen we hetzelfde als bij het getten, we zoeken de byte en de bit in die byte die we gaan flippen
     byte_index = div(index, 8)
     bit_index = rem(index, 8)
 
+    # We halen de byte op
     byte = :binary.at(bloom_filter, byte_index)
 
+    #Er wordt een mask aangemaakt en die wordt vergeleken met de oude byte om zo een nieuwe samengestelde te krijgen
     new_byte = byte ||| (1 <<< (7 - bit_index))
 
+    #bitarray wordt opgesplitst in 3 variabelen, before|old_byte|after
     <<before::binary-size(byte_index), _old_byte::8, after_bytes::binary>> = bloom_filter
 
+    #nieuwe bitarray wordt aangemaakt van de oude waarden met de nieuwe byte geinsert.
     <<before::binary, new_byte::8, after_bytes::binary>>
   end
 
