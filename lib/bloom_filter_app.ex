@@ -90,6 +90,7 @@ defmodule BloomFilterAPP do
               bloom_filter = add_username_to_filter(username, bloom_filter)
               bloom_filter
             end)
+            bloom_filter
           else
             bloom_filter
           end
@@ -98,7 +99,6 @@ defmodule BloomFilterAPP do
     bloom_filter
   end
 
-  #Hier gaan we daadwerkelijk het filter gebruiken
   def bloom_filter_main(bloom_filter) do
     yes_answers = ["yes", "y", "ja"]
 
@@ -126,12 +126,14 @@ defmodule BloomFilterAPP do
 
         if add_username in yes_answers do
           bloom_filter = add_username_to_filter(username, bloom_filter)
+          bloom_filter
         end
       else
           # Als de gebruikersnaam niet bestaat, krijg je de kans om een nieuwe te kiezen.
           IO.puts("This username is not available")
           bloom_filter_main(bloom_filter)
       end
+
     else
       bloom_filter
     end
@@ -149,7 +151,6 @@ defmodule BloomFilterAPP do
 
         # Als laatste halen we hem door rem(), de modulo variant van Elixir, hierdoor zorgen we dat de uitkomst altijd binnen de lengte van de array valt.
         index = rem(hash, bloom_filter_length)
-        IO.puts(index)
         index
   end
 
@@ -159,7 +160,6 @@ defmodule BloomFilterAPP do
         hash * 53 + character
       end)
       index = rem(hash, bloom_filter_length)
-      IO.puts(index)
       index
   end
 
@@ -169,7 +169,6 @@ defmodule BloomFilterAPP do
         hash * 101 + character
       end)
       index = rem(hash, bloom_filter_length)
-      IO.puts(index)
       index
   end
 
@@ -252,7 +251,6 @@ defmodule BloomFilterAPP do
     #nieuwe bitarray wordt aangemaakt van de oude waarden met de nieuwe byte geinsert.
     <<before::binary, new_byte::8, after_bytes::binary>>
   end
-
 
 end
 
