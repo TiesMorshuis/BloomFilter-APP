@@ -1,6 +1,6 @@
 # Functionele Paradigma Opdracht
 
-Chris van Stuffelen
+Chris van Uffelen
 
 Ties Morshuis
 
